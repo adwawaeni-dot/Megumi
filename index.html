@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมถอดรหัสมอร์ส: ปริศนาปริมาณ</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#4f46e5', // Indigo
+                        'secondary': '#0d9488', // Teal
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* สไตล์สำหรับปุ่มวิทยุ */
+        input[type="radio"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            display: inline-block;
+            width: 1.25rem;
+            height: 1.25rem;
+            min-width: 1.25rem;
+            min-height: 1.25rem;
+            padding: 4px;
+            background-clip: content-box;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+
+        input[type="radio"]:checked {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+
+        /* สไตล์พื้นฐานของคำใบ้ */
+        .riddle-option {
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+
+        /* สไตล์เมื่อนำเมาส์ไปชี้ */
+        .riddle-option:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* สไตล์สำหรับส่วนผลลัพธ์ (มอร์ส) */
+        .morse-display {
+            font-family: monospace;
+            letter-spacing: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 flex items-center justify-center font-sans">
+
+    <div id="game-container" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl max-w-4xl w-full border-t-4 border-primary">
+        <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-6 border-b pb-3">
+            เกมถอดรหัสมอร์ส: ปริศนาปริมาณ
+        </h1>
+        <p class="text-center text-lg text-gray-600 mb-8">
+            จงเลือกปริมาณที่ถูกต้องเพื่อถอดรหัสข้อความลับในรหัสมอร์ส
+        </p>
+
+        <!-- ส่วนของปริศนา -->
+        <div id="riddles-section" class="space-y-6">
+            <!-- Riddle 1: Correct is A (ความเร่ง) -->
+            <div class="p-4 bg-indigo-50/50 rounded-lg shadow-inner border border-indigo-200" id="riddle-container-1">
+                <h3 class="font-semibold text-lg text-indigo-700 mb-3">คำใบ้ข้อที่ 1</h3>
+                <p class="text-gray-700 mb-4" id="riddle-text-1">คือปริมาณที่บ่งชี้ทิศทางของแรงสุทธิที่กระทำต่อวัตถุ ตามกฎข้อที่สองของนิวตัน มีหน่วยเป็น m/s²</p>
+                
+                <!-- Gemini Hint Feature -->
+                <button onclick="getGeminiHint(1)" id="hint-btn-1" class="mt-2 text-sm px-3 py-1 bg-indigo-200 text-indigo-800 rounded-lg hover:bg-indigo-300 transition duration-150">
+                    ขอคำใบ้จาก ✨Gemini
+                </button>
+                <div id="hint-output-1" class="mt-3 p-2 text-sm bg-yellow-100 text-yellow-800 rounded-md border border-yellow-300 hidden">
+                    <!-- คำใบ้จาก Gemini จะแสดงที่นี่ -->
+                </div>
+
+                <fieldset id="riddle-1" class="mt-4">
+                    <legend class="sr-only">ตัวเลือกคำตอบข้อที่ 1</legend>
+                    <div class="space-y-2">
+                        <!-- Distractor: Velocity -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q1" value="wrong">
+                            <span class="ml-3 text-gray-800">ก. ความเร็ว (Velocity)</span>
+                        </label>
+                        <!-- Distractor: Net Force -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q1" value="wrong">
+                            <span class="ml-3 text-gray-800">ข. แรงลัพธ์ (Net Force)</span>
+                        </label>
+                        <!-- Correct: Acceleration (A) -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q1" value="A">
+                            <span class="ml-3 text-gray-800 font-medium">ค. ความเร่ง (Acceleration)</span>
+                        </label>
+                        <!-- Distractor: Frequency -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q1" value="wrong">
+                            <span class="ml-3 text-gray-800">ง. ความถี่ (Frequency)</span>
+                        </label>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- Riddle 2: Correct is D (ความหนาแน่น) -->
+            <div class="p-4 bg-teal-50/50 rounded-lg shadow-inner border border-teal-200" id="riddle-container-2">
+                <h3 class="font-semibold text-lg text-teal-700 mb-3">คำใบ้ข้อที่ 2 </h3>
+                <p class="text-gray-700 mb-4" id="riddle-text-2">คืออัตราส่วนของมวลต่อปริมาตร ที่ไม่ขึ้นอยู่กับ ขนาดของวัตถุ และกำหนดให้วัตถุลอยหรือจมในน้ำ</p>
+                
+                <!-- Gemini Hint Feature -->
+                <button onclick="getGeminiHint(2)" id="hint-btn-2" class="mt-2 text-sm px-3 py-1 bg-teal-200 text-teal-800 rounded-lg hover:bg-teal-300 transition duration-150">
+                    ขอคำใบ้จาก ✨Gemini
+                </button>
+                <div id="hint-output-2" class="mt-3 p-2 text-sm bg-yellow-100 text-yellow-800 rounded-md border border-yellow-300 hidden">
+                    <!-- คำใบ้จาก Gemini จะแสดงที่นี่ -->
+                </div>
+
+                <fieldset id="riddle-2" class="mt-4">
+                    <legend class="sr-only">ตัวเลือกคำตอบข้อที่ 2</legend>
+                    <div class="space-y-2">
+                        <!-- Distractor: Inertia -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q2" value="wrong">
+                            <span class="ml-3 text-gray-800">ก. ความเฉื่อย (Inertia)</span>
+                        </label>
+                        <!-- Correct: Density (D) -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q2" value="D">
+                            <span class="ml-3 text-gray-800 font-medium">ข. ความหนาแน่น (Density)</span>
+                        </label>
+                        <!-- Distractor: Wavelength -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q2" value="wrong">
+                            <span class="ml-3 text-gray-800">ค. ความยาวคลื่น (Wavelength)</span>
+                        </label>
+                        <!-- Distractor: Pressure -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q2" value="wrong">
+                            <span class="ml-3 text-gray-800">ง. ความดัน (Pressure)</span>
+                        </label>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- Riddle 3: Correct is I (ความเฉื่อย) -->
+            <div class="p-4 bg-indigo-50/50 rounded-lg shadow-inner border border-indigo-200" id="riddle-container-3">
+                <h3 class="font-semibold text-lg text-indigo-700 mb-3">คำใบ้ข้อที่ 3</h3>
+                <p class="text-gray-700 mb-4" id="riddle-text-3">เป็นคุณสมบัติที่ทำให้รถที่กำลังเบรกกะทันหัน พยายามรักษา ความเร็วเดิมไว้ และมีค่ามากเมื่อมวลมาก</p>
+                
+                <!-- Gemini Hint Feature -->
+                <button onclick="getGeminiHint(3)" id="hint-btn-3" class="mt-2 text-sm px-3 py-1 bg-indigo-200 text-indigo-800 rounded-lg hover:bg-indigo-300 transition duration-150">
+                    ขอคำใบ้จาก ✨Gemini
+                </button>
+                <div id="hint-output-3" class="mt-3 p-2 text-sm bg-yellow-100 text-yellow-800 rounded-md border border-yellow-300 hidden">
+                    <!-- คำใบ้จาก Gemini จะแสดงที่นี่ -->
+                </div>
+
+                <fieldset id="riddle-3" class="mt-4">
+                    <legend class="sr-only">ตัวเลือกคำตอบข้อที่ 3</legend>
+                    <div class="space-y-2">
+                        <!-- Distractor: Acceleration -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q3" value="wrong">
+                            <span class="ml-3 text-gray-800">ก. ความเร่ง (Acceleration)</span>
+                        </label>
+                        <!-- Distractor: Density -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q3" value="wrong">
+                            <span class="ml-3 text-gray-800">ข. ความหนาแน่น (Density)</span>
+                        </label>
+                         <!-- Correct: Inertia (I) -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q3" value="I">
+                            <span class="ml-3 text-gray-800 font-medium">ค. ความเฉื่อย (Inertia)</span>
+                        </label>
+                        <!-- Distractor: Frequency -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q3" value="wrong">
+                            <span class="ml-3 text-gray-800">ง. ความถี่ (Frequency)</span>
+                        </label>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- Riddle 4: Correct is L (ความยาวคลื่น) -->
+            <div class="p-4 bg-teal-50/50 rounded-lg shadow-inner border border-teal-200" id="riddle-container-4">
+                <h3 class="font-semibold text-lg text-teal-700 mb-3">คำใบ้ข้อที่ 4</h3>
+                <p class="text-gray-700 mb-4" id="riddle-text-4">คือระยะทางจากสันคลื่นหนึ่งไปยังสันคลื่นถัดไป และใช้สัญลักษณ์กรีกที่คล้ายตัว Y กลับหัว (Lambda)</p>
+                
+                <!-- Gemini Hint Feature -->
+                <button onclick="getGeminiHint(4)" id="hint-btn-4" class="mt-2 text-sm px-3 py-1 bg-teal-200 text-teal-800 rounded-lg hover:bg-teal-300 transition duration-150">
+                    ขอคำใบ้จาก ✨Gemini
+                </button>
+                <div id="hint-output-4" class="mt-3 p-2 text-sm bg-yellow-100 text-yellow-800 rounded-md border border-yellow-300 hidden">
+                    <!-- คำใบ้จาก Gemini จะแสดงที่นี่ -->
+                </div>
+
+                <fieldset id="riddle-4" class="mt-4">
+                    <legend class="sr-only">ตัวเลือกคำตอบข้อที่ 4</legend>
+                    <div class="space-y-2">
+                        <!-- Distractor: Frequency -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q4" value="wrong">
+                            <span class="ml-3 text-gray-800">ก. ความถี่ (Frequency)</span>
+                        </label>
+                        <!-- Distractor: Velocity -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q4" value="wrong">
+                            <span class="ml-3 text-gray-800">ข. ความเร็ว (Velocity)</span>
+                        </label>
+                        <!-- Distractor: Pressure -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q4" value="wrong">
+                            <span class="ml-3 text-gray-800">ค. ความดัน (Pressure)</span>
+                        </label>
+                        <!-- Correct: Wavelength (L) -->
+                        <label class="riddle-option flex items-center p-2 rounded-md">
+                            <input type="radio" name="q4" value="L">
+                            <span class="ml-3 text-gray-800 font-medium">ง. ความยาวคลื่น (Wavelength)</span>
+                        </label>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+
+        <!-- ปุ่มตรวจสอบคำตอบ -->
+        <button onclick="checkAnswers()" class="mt-8 w-full py-3 bg-primary text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transition duration-200 transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-primary/50">
+            ตรวจสอบและถอดรหัส
+        </button>
+
+        <!-- ส่วนผลลัพธ์ -->
+        <div id="result-section" class="mt-8 pt-6 border-t border-gray-300 hidden">
+            <h2 class="text-2xl font-bold text-center text-secondary mb-4">ผลลัพธ์รหัสมอร์ส</h2>
+            <div id="morse-output" class="text-center text-4xl font-extrabold text-indigo-800 p-4 bg-indigo-100 rounded-xl morse-display select-all shadow-lg">
+                <!-- รหัสมอร์สจะแสดงที่นี่ -->
+            </div>
+            
+            <!-- เพิ่มข้อความแจ้งเตือนความสำเร็จแทนคำที่ถอดรหัส -->
+            <p id="success-message" class="text-center text-3xl md:text-5xl font-black text-green-700 mt-6 animate-pulse hidden">
+                ปริศนาสำเร็จ!
+            </p>
+
+            <!-- NEW: Educational Summary Section -->
+            <div id="summary-container" class="mt-6 pt-4 border-t border-gray-200 hidden">
+                <h3 class="text-xl font-semibold text-gray-700 mb-3">✨ คำอธิบายเชิงลึกจาก Gemini</h3>
+                <div id="summary-output" class="p-4 bg-gray-50 rounded-lg text-gray-700 text-base border border-gray-300">
+                    <!-- Summary will be loaded here -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ส่วนข้อความแจ้งเตือน/ข้อผิดพลาด -->
+        <div id="message-box" class="mt-4 p-3 bg-red-100 text-red-700 border border-red-300 rounded-lg hidden">
+            กรุณาเลือกคำตอบให้ครบทุกข้อก่อนทำการถอดรหัส
+        </div>
+    </div>
+
+    <script>
+        // ตารางรหัสมอร์สสำหรับตัวอักษรทั้งหมด (ใช้สำหรับแปลงรหัสล้มเหลวให้ดูสมจริง)
+        const morseCodeMap = {
+            'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..',
+            'E': '.', 'F': '..-.', 'G': '--.', 'H': '....',
+            'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+            'M': '--', 'N': '-.', 'O': '---', 'P': '.--.',
+            'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-',
+            'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+            'Y': '-.--', 'Z': '--..'
+        };
+        const correctLetters = ['A', 'D', 'I', 'L'];
+
+
+        const resultSection = document.getElementById('result-section');
+        const morseOutput = document.getElementById('morse-output');
+        const messageBox = document.getElementById('message-box');
+        const successMessage = document.getElementById('success-message'); 
+        const summaryContainer = document.getElementById('summary-container'); // NEW
+        const summaryOutput = document.getElementById('summary-output');       // NEW
+
+        // Gemini API Configuration
+        const apiKey = ""; 
+        const API_URL_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+        const MODEL = 'gemini-2.5-flash-preview-09-2025';
+
+        // Helper function for exponential backoff (retry logic)
+        async function callGeminiApi(payload, maxRetries = 5, delay = 1000) {
+            const apiUrl = `${API_URL_BASE}${MODEL}:generateContent?key=${apiKey}`;
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429 && i < maxRetries - 1) {
+                        // Too many requests, retry with exponential backoff
+                        await new Promise(resolve => setTimeout(resolve, delay * (2 ** i)));
+                        continue;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        return candidate.content.parts[0].text;
+                    } else {
+                        // Attempt to extract error message if available
+                        const errorMessage = result.error?.message || 'Invalid response structure or missing content.';
+                        throw new Error(errorMessage);
+                    }
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        console.error("Gemini API call failed after multiple retries:", error);
+                        throw new Error("ไม่สามารถรับคำใบ้ได้ในขณะนี้ กรุณาลองใหม่ภายหลัง");
+                    }
+                    // Log and proceed to retry if not the last attempt
+                    console.warn(`Attempt ${i + 1} failed. Retrying...`);
+                }
+            }
+        }
+
+        // Gemini API Feature 1: Hint Generator
+        async function getGeminiHint(riddleNumber) {
+            const hintButton = document.getElementById(`hint-btn-${riddleNumber}`);
+            const hintOutput = document.getElementById(`hint-output-${riddleNumber}`);
+            const riddleTextElement = document.getElementById(`riddle-text-${riddleNumber}`);
+            const originalRiddleText = riddleTextElement.textContent;
+            
+            // Set loading state
+            hintButton.disabled = true;
+            hintButton.textContent = 'กำลังคิดคำใบ้...';
+            hintOutput.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-800', 'border-green-300', 'border-red-300');
+            hintOutput.classList.add('bg-yellow-100', 'text-yellow-800', 'border-yellow-300');
+            hintOutput.textContent = 'กำลังประมวลผลคำใบ้จาก Gemini...';
+
+
+            const systemPrompt = `คุณคือผู้ช่วยสอนฟิสิกส์ที่เป็นมิตรและชาญฉลาด หน้าที่ของคุณคือการสร้าง 'คำใบ้' เพิ่มเติมที่ละเอียดอ่อนสำหรับปริศนาที่กำหนด คำใบ้ต้องไม่เปิดเผยคำตอบโดยตรง แต่ควรชี้แนะแนวคิดหรือความสัมพันธ์ทางคณิตศาสตร์ที่เกี่ยวข้องกับปริมาณนั้น โปรดตอบกลับเป็นภาษาไทยที่สุภาพและกระชับในย่อหน้าเดียว โดยใช้ข้อมูลจริงที่เชื่อถือได้`;
+
+            const userQuery = `สำหรับคำถามฟิสิกส์ต่อไปนี้: "${originalRiddleText}" โปรดสร้างคำใบ้ที่สุภาพและเป็นประโยชน์ (ห้ามบอกคำตอบ)`
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                // ใช้ Google Search เพื่อให้ได้ข้อมูลฟิสิกส์ที่ถูกต้อง
+                tools: [{ "google_search": {} }], 
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            try {
+                const hint = await callGeminiApi(payload);
+                
+                // Update UI with hint
+                hintOutput.textContent = hint;
+                hintOutput.classList.remove('bg-yellow-100', 'text-yellow-800', 'border-yellow-300');
+                hintOutput.classList.add('bg-green-100', 'text-green-800', 'border-green-300');
+                
+            } catch (error) {
+                // Handle error in UI
+                hintOutput.textContent = error.message;
+                hintOutput.classList.remove('bg-yellow-100', 'text-yellow-800', 'border-yellow-300');
+                hintOutput.classList.add('bg-red-100', 'text-red-700', 'border-red-300');
+                
+            } finally {
+                // Reset button state
+                hintButton.disabled = false;
+                hintButton.textContent = 'ขอคำใบ้จาก ✨Gemini';
+            }
+        }
+
+        // Gemini API Feature 2: Educational Summary Generator
+        async function generateEducationalSummary(letters) {
+            
+            summaryContainer.classList.remove('hidden');
+            summaryOutput.classList.remove('bg-red-100', 'text-red-700', 'border-red-300', 'bg-gray-50', 'text-gray-700', 'border-gray-300');
+            summaryOutput.classList.add('bg-yellow-100', 'text-yellow-800', 'border-yellow-300');
+            summaryOutput.textContent = 'กำลังประมวลผลคำอธิบายเชิงลึกเกี่ยวกับปริมาณฟิสิกส์...';
+
+            const quantityMap = {
+                'A': 'ความเร่ง (Acceleration)',
+                'D': 'ความหนาแน่น (Density)',
+                'I': 'ความเฉื่อย (Inertia)',
+                'L': 'ความยาวคลื่น (Wavelength)'
+            };
+            
+            const quantities = letters.split('').map(letter => quantityMap[letter]);
+            const quantitiesList = quantities.join(', ');
+            
+            const systemPrompt = `คุณคือผู้เชี่ยวชาญด้านฟิสิกส์และเป็นนักสื่อสารวิทยาศาสตร์ หน้าที่ของคุณคือการอธิบายความสำคัญของกลุ่มปริมาณฟิสิกส์เหล่านี้ ตอบกลับเป็นภาษาไทยที่สนุกสนานและเป็นกันเองในย่อหน้าเดียว อธิบายว่าปริมาณเหล่านี้มีความหมายอย่างไรและมีความเชื่อมโยงกันในจักรวาลอย่างไร (ห้ามกล่าวถึงรหัสมอร์สหรือปริศนาเลย)`;
+
+            const userQuery = `ฉันได้เลือกปริมาณฟิสิกส์ 4 ชนิด ได้แก่: ${quantitiesList} โปรดอธิบายความสำคัญของพวกมันในโลกแห่งความเป็นจริงในเชิงวิทยาศาสตร์`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                // No search grounding needed; this is a general explanation
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            try {
+                const summary = await callGeminiApi(payload);
+                
+                // Update UI with summary
+                summaryOutput.textContent = summary;
+                summaryOutput.classList.remove('bg-yellow-100', 'text-yellow-800', 'border-yellow-300');
+                summaryOutput.classList.add('bg-gray-50', 'text-gray-700', 'border-gray-300');
+                
+            } catch (error) {
+                // Handle error in UI
+                summaryOutput.textContent = `เกิดข้อผิดพลาดในการดึงคำอธิบาย: ${error.message}`;
+                summaryOutput.classList.remove('bg-yellow-100', 'text-yellow-800', 'border-yellow-300', 'bg-gray-50', 'text-gray-700', 'border-gray-300');
+                summaryOutput.classList.add('bg-red-100', 'text-red-700', 'border-red-300');
+            }
+        }
+
+        // Function to shuffle an array (Fisher-Yates)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // ฟังก์ชันสำหรับตรวจสอบคำตอบและถอดรหัส
+        function checkAnswers() {
+            const totalRiddles = 4;
+            let collectedValues = [];
+            let allAnswered = true;
+            let allCorrect = true;
+
+            // ซ่อนข้อความแจ้งเตือนและข้อความสำเร็จก่อนเริ่มตรวจสอบใหม่
+            messageBox.classList.add('hidden');
+            successMessage.classList.add('hidden');
+            summaryContainer.classList.add('hidden'); // NEW: Hide summary container
+            
+            // วนตรวจสอบคำตอบแต่ละข้อ
+            for (let i = 1; i <= totalRiddles; i++) {
+                const radios = document.getElementsByName(`q${i}`);
+                let selectedValue = null;
+
+                // หาค่าที่ถูกเลือก
+                for (const radio of radios) {
+                    if (radio.checked) {
+                        selectedValue = radio.value;
+                        break;
+                    }
+                }
+
+                // ตรวจสอบว่าเลือกคำตอบครบหรือไม่
+                if (!selectedValue) {
+                    allAnswered = false;
+                    break;
+                }
+
+                // ตรวจสอบความถูกต้อง
+                if (selectedValue === 'wrong') {
+                    allCorrect = false;
+                }
+                
+                // เก็บค่าที่เลือกไว้ (จะเป็น 'A', 'D', 'I', 'L' หรือ 'wrong')
+                collectedValues.push(selectedValue);
+            }
+
+            // จัดการแสดงผลลัพธ์
+            if (!allAnswered) {
+                // แสดงข้อความแจ้งเตือนถ้าตอบไม่ครบ
+                messageBox.textContent = 'กรุณาเลือกคำตอบให้ครบทุกข้อก่อนทำการถอดรหัส';
+                messageBox.classList.remove('hidden');
+                resultSection.classList.add('hidden');
+                return;
+            }
+
+            // ซ่อนข้อความแจ้งเตือน
+            messageBox.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+
+            if (allCorrect) {
+                // ถ้าคำตอบถูกต้องทั้งหมด (sequence คือ 'ADIL')
+                const resultingLetters = collectedValues.join('');
+                
+                // 1. แปลงเป็นรหัสมอร์ส
+                const morseResult = resultingLetters
+                    .split('')
+                    .map(letter => morseCodeMap[letter])
+                    .join(' / '); // คั่นด้วยสแลชเพื่อให้อ่านง่าย
+
+                // 2. แสดงรหัสมอร์ส
+                morseOutput.innerHTML = `<span>${morseResult}</span>`;
+                
+                // 3. แสดงข้อความสำเร็จ
+                successMessage.textContent = 'ปริศนาสำเร็จ!';
+                successMessage.classList.remove('hidden', 'text-red-700', 'animate-pulse');
+                successMessage.classList.add('text-green-700', 'animate-bounce');
+
+                // 4. NEW: Generate educational summary
+                generateEducationalSummary(resultingLetters);
+                
+            } else {
+                // ถ้ามีข้อผิดพลาด (allCorrect = false)
+                
+                // 1. สุ่มสร้างลำดับ 4 ตัวอักษรที่ดูสมเหตุสมผลจากชุดตัวอักษรที่ถูกต้อง {A, D, I, L}
+                const randomLetters = shuffle([...correctLetters]).join('');
+
+                // 2. ถอดรหัสลำดับที่สุ่มมา
+                const morseResult = randomLetters
+                    .split('')
+                    .map(letter => morseCodeMap[letter])
+                    .join(' / ');
+                
+                // 3. แสดงรหัสมอร์สที่ดูเป็นไปได้ แต่ใช้สีที่แตกต่างเล็กน้อย
+                morseOutput.innerHTML = `<span class="text-gray-600">${morseResult}</span>`;
+                
+                // 4. ซ่อนข้อความแจ้งสถานะ 
+                successMessage.classList.add('hidden');
+                successMessage.textContent = ' '; 
+                
+                // 5. NEW: Hide summary container
+                summaryContainer.classList.add('hidden');
+            }
+        }
+    </script>
+
+</body>
+</html>
